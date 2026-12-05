@@ -463,7 +463,6 @@ function Library:CreateWindow(options)
 	tabLayout.HorizontalAlignment = Enum.HorizontalAlignment.Left
 	tabLayout.VerticalAlignment = Enum.VerticalAlignment.Bottom
 	tabLayout.Padding = UDim.new(0, 4)
-	tabLayout.SortOrder = Enum.SortOrder.LayoutOrder
 	tabLayout.Parent = tabButtonsRow
 
 	local filterBox = Instance.new("TextBox")
@@ -573,7 +572,6 @@ function Library:CreateWindow(options)
 		SaveScheduled = false,
 		FilterQuery = "",
 		SettingsTabIcon = nil,
-		HasNonSettingsTab = false,
 	}
 
 	function windowObj:ApplyBackgroundVisuals()
@@ -632,15 +630,6 @@ function Library:CreateWindow(options)
 
 	function windowObj:ApplyTabPosition(posName)
 		self.TabPosition = posName
-		for _, item in ipairs(self.Tabs) do
-			item.Label.AnchorPoint = Vector2.new(0, 0)
-			item.Label.Rotation = 0
-			item.Label.TextXAlignment = Enum.TextXAlignment.Left
-			if item.Icon then
-				item.Icon.AnchorPoint = Vector2.new(0, 0)
-				item.Icon.Rotation = 0
-			end
-		end
 		if posName == "Top" then
 			tabContainer.Position = UDim2.fromOffset(8, 30)
 			tabContainer.Size = UDim2.new(1, -16, 0, 24)
@@ -649,7 +638,6 @@ function Library:CreateWindow(options)
 			tabButtonsRow.Size = UDim2.new(1, -148, 1, -1)
 			tabButtonsRow.Position = UDim2.fromOffset(0, 0)
 			tabLayout.FillDirection = Enum.FillDirection.Horizontal
-			tabLayout.HorizontalAlignment = Enum.HorizontalAlignment.Left
 			tabLayout.VerticalAlignment = Enum.VerticalAlignment.Bottom
 			filterBox.Parent = tabContainer
 			filterBox.Size = UDim2.fromOffset(140, 19)
@@ -658,10 +646,12 @@ function Library:CreateWindow(options)
 			bodyFrame.Size = UDim2.new(1, -16, 1, -66)
 			for _, item in ipairs(self.Tabs) do
 				item.Button.Size = UDim2.fromOffset(88, 22)
+				item.Label.Rotation = 0
 				item.Label.Size = UDim2.new(1, item.HasIcon and -20 or 0, 1, 0)
 				item.Label.Position = UDim2.fromOffset(item.HasIcon and 16 or 0, 0)
 				if item.Icon then
 					item.Icon.Position = UDim2.new(0, 6, 0.5, -6)
+					item.Icon.Rotation = 0
 				end
 			end
 		elseif posName == "Left" then
@@ -672,7 +662,6 @@ function Library:CreateWindow(options)
 			tabButtonsRow.Size = UDim2.new(1, -1, 1, 0)
 			tabButtonsRow.Position = UDim2.fromOffset(0, 0)
 			tabLayout.FillDirection = Enum.FillDirection.Vertical
-			tabLayout.HorizontalAlignment = Enum.HorizontalAlignment.Left
 			tabLayout.VerticalAlignment = Enum.VerticalAlignment.Top
 			filterBox.Parent = header
 			filterBox.Size = UDim2.fromOffset(140, 18)
@@ -681,10 +670,12 @@ function Library:CreateWindow(options)
 			bodyFrame.Size = UDim2.new(1, -116, 1, -42)
 			for _, item in ipairs(self.Tabs) do
 				item.Button.Size = UDim2.new(1, -4, 0, 26)
+				item.Label.Rotation = 0
 				item.Label.Size = UDim2.new(1, item.HasIcon and -22 or -8, 1, 0)
 				item.Label.Position = UDim2.fromOffset(item.HasIcon and 20 or 6, 0)
 				if item.Icon then
 					item.Icon.Position = UDim2.new(0, 5, 0.5, -6)
+					item.Icon.Rotation = 0
 				end
 			end
 		elseif posName == "Left Rotated" then
@@ -695,7 +686,6 @@ function Library:CreateWindow(options)
 			tabButtonsRow.Size = UDim2.new(1, -1, 1, 0)
 			tabButtonsRow.Position = UDim2.fromOffset(0, 0)
 			tabLayout.FillDirection = Enum.FillDirection.Vertical
-			tabLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 			tabLayout.VerticalAlignment = Enum.VerticalAlignment.Top
 			filterBox.Parent = header
 			filterBox.Size = UDim2.fromOffset(140, 18)
@@ -705,19 +695,17 @@ function Library:CreateWindow(options)
 			for _, item in ipairs(self.Tabs) do
 				item.Button.Size = UDim2.new(1, -2, 0, 80)
 				item.Label.Rotation = -90
-				item.Label.AnchorPoint = Vector2.new(0.5, 0.5)
 				item.Label.Size = UDim2.fromOffset(64, 20)
+				item.Label.AnchorPoint = Vector2.new(0.5, 0.5)
 				item.Label.Position = UDim2.new(0.5, 0, 0.5, item.HasIcon and 6 or 0)
 				if item.Icon then
-					item.Icon.Rotation = -90
-					item.Icon.AnchorPoint = Vector2.new(0.5, 0.5)
 					item.Icon.Position = UDim2.new(0.5, -6, 0, 6)
+					item.Icon.Rotation = -90
 				end
 			end
 		end
 		if self.ActiveTab then
 			task.defer(function()
-				RunService.Heartbeat:Wait()
 				if self.ActiveTab then
 					self:SelectTab(self.ActiveTab)
 				end
@@ -728,32 +716,6 @@ function Library:CreateWindow(options)
 	function windowObj:SetTabPosition(posName)
 		self:ApplyTabPosition(posName)
 		self:ScheduleAutoSave()
-	end
-
-	function windowObj:RefreshTabOrder()
-		local settingsTab
-		local others = {}
-		for _, tab in ipairs(self.Tabs) do
-			if string.lower(tab.Name) == "settings" then
-				settingsTab = tab
-			else
-				table.insert(others, tab)
-			end
-		end
-		for index, tab in ipairs(others) do
-			tab.Button.LayoutOrder = index
-		end
-		if settingsTab then
-			settingsTab.Button.LayoutOrder = #others + 1
-		end
-		if self.ActiveTab then
-			task.defer(function()
-				RunService.Heartbeat:Wait()
-				if self.ActiveTab then
-					self:SelectTab(self.ActiveTab)
-				end
-			end)
-		end
 	end
 
 	function windowObj:ScheduleAutoSave()
@@ -789,6 +751,7 @@ function Library:CreateWindow(options)
 				ToggleGlowEnabled = self.ToggleGlowEnabled,
 				GroupAccentGlow = self.GroupAccentGlow,
 				ToggleKey = self.ToggleKey.Name,
+				ToggleButton = self.ToggleButtonVisible == true,
 				SectionIcon = self.SectionIcon,
 				BackgroundImage = self.BackgroundImage,
 				BackgroundOpacity = self.BackgroundOpacity,
@@ -885,6 +848,9 @@ function Library:CreateWindow(options)
 			if w.ToggleKey and Enum.KeyCode[w.ToggleKey] then
 				self.ToggleKey = Enum.KeyCode[w.ToggleKey]
 			end
+			if w.ToggleButton ~= nil then
+				self:SetToggleButtonVisible(w.ToggleButton)
+			end
 			if w.Position then
 				mainFrame.Position = UDim2.new(w.Position[1] or 0.5, w.Position[2] or 0, w.Position[3] or 0.5, w.Position[4] or 0)
 			end
@@ -913,11 +879,6 @@ function Library:CreateWindow(options)
 		end
 		self.IsLoadingConfig = false
 		return true
-	end
-
-	function windowObj:DeleteConfig(name)
-		name = name or self.ConfigName or "default"
-		deleteConfigFile(name)
 	end
 
 	function windowObj:ResetConfig()
@@ -967,6 +928,7 @@ function Library:CreateWindow(options)
 			dragging = true
 			dragStartMouse = Vector2.new(input.Position.X, input.Position.Y)
 			dragStartPos = mainFrame.Position
+
 			if windowObj.DragEffect == "Collapse" then
 				TweenService:Create(mainFrame, WINDOW_TWEEN, {
 					Size = UDim2.fromOffset(width, 0),
@@ -1057,6 +1019,64 @@ function Library:CreateWindow(options)
 	end
 
 	applyNotifPosition(windowObj.NotificationPosition)
+
+	local initialToggleBtn = if winState.ToggleButton ~= nil then winState.ToggleButton else (options.ToggleButton == true)
+	windowObj.ToggleButtonVisible = initialToggleBtn
+
+	local togglePill = Instance.new("TextButton")
+	togglePill.Name = "UIToggleButton"
+	togglePill.Size = UDim2.fromOffset(92, 24)
+	togglePill.Position = UDim2.fromOffset(14, 14)
+	togglePill.BackgroundColor3 = activeTheme.Secondary
+	togglePill.BorderSizePixel = 0
+	togglePill.Selectable = false
+	togglePill.Font = Enum.Font.Code
+	togglePill.Text = "nocturne [ui]"
+	togglePill.TextColor3 = activeTheme.Text
+	togglePill.TextSize = 11
+	togglePill.AutoButtonColor = false
+	togglePill.Visible = initialToggleBtn
+	togglePill.ZIndex = 60
+	togglePill.Parent = screenGui
+	local pillStroke = createStroke(togglePill, 1, activeTheme.Stroke, 0)
+	local pillAccent = Instance.new("Frame")
+	pillAccent.Size = UDim2.new(1, 0, 0, 1)
+	pillAccent.BackgroundColor3 = activeTheme.Accent
+	pillAccent.BorderSizePixel = 0
+	pillAccent.Parent = togglePill
+
+	local pillDragging = false
+	local pillMoved = false
+	local pillDragStart = Vector2.zero
+	local pillStartPos = UDim2.new()
+
+	togglePill.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 then
+			pillDragging = true
+			pillMoved = false
+			pillDragStart = Vector2.new(input.Position.X, input.Position.Y)
+			pillStartPos = togglePill.Position
+		end
+	end)
+
+	UserInputService.InputChanged:Connect(function(input)
+		if pillDragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+			local delta = Vector2.new(input.Position.X, input.Position.Y) - pillDragStart
+			if delta.Magnitude > 4 then
+				pillMoved = true
+			end
+			togglePill.Position = UDim2.new(pillStartPos.X.Scale, pillStartPos.X.Offset + delta.X, pillStartPos.Y.Scale, pillStartPos.Y.Offset + delta.Y)
+		end
+	end)
+
+	UserInputService.InputEnded:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 and pillDragging then
+			pillDragging = false
+			if not pillMoved then
+				windowObj:Toggle()
+			end
+		end
+	end)
 
 	function windowObj:BindTheme(obj, prop, key)
 		table.insert(self.ThemeObjects, { obj = obj, prop = prop, key = key })
@@ -1197,6 +1217,12 @@ function Library:CreateWindow(options)
 		titleLabel.Text = text
 	end
 
+	function windowObj:SetToggleButtonVisible(state)
+		self.ToggleButtonVisible = state
+		togglePill.Visible = state
+		self:ScheduleAutoSave()
+	end
+
 	function windowObj:SetNotificationPosition(posName)
 		applyNotifPosition(posName)
 		self:ScheduleAutoSave()
@@ -1330,6 +1356,10 @@ function Library:CreateWindow(options)
 	windowObj:BindTheme(tabIndicatorShadow, "Color", "Accent")
 	windowObj:BindTheme(bodyFrame, "BackgroundColor3", "Secondary")
 	windowObj:BindTheme(bodyStroke, "Color", "Stroke")
+	windowObj:BindTheme(togglePill, "BackgroundColor3", "Secondary")
+	windowObj:BindTheme(togglePill, "TextColor3", "Text")
+	windowObj:BindTheme(pillStroke, "Color", "Stroke")
+	windowObj:BindTheme(pillAccent, "BackgroundColor3", "Accent")
 
 	UserInputService.InputBegan:Connect(function(input, gp)
 		if gp then
@@ -1532,21 +1562,12 @@ function Library:CreateWindow(options)
 		end
 
 		table.insert(self.Tabs, tabObj)
-		self:RefreshTabOrder()
 
 		tabButton.MouseButton1Click:Connect(function()
 			self:SelectTab(tabObj)
 		end)
 
-		local isSettings = string.lower(name) == "settings"
-		if not isSettings then
-			if not self.HasNonSettingsTab then
-				self.HasNonSettingsTab = true
-				task.defer(function()
-					self:SelectTab(tabObj)
-				end)
-			end
-		elseif #self.Tabs == 1 then
+		if tabCount == 1 then
 			task.defer(function()
 				self:SelectTab(tabObj)
 			end)
@@ -1802,6 +1823,7 @@ function Library:CreateWindow(options)
 				if placeholder.Parent ~= targetColFrame then
 					placeholder.Parent = targetColFrame
 				end
+
 				local siblings = {}
 				for _, child in ipairs(targetColFrame:GetChildren()) do
 					if child:IsA("Frame") and child ~= placeholder and child ~= sectionCard then
@@ -1811,6 +1833,7 @@ function Library:CreateWindow(options)
 				table.sort(siblings, function(a, b)
 					return a.LayoutOrder < b.LayoutOrder
 				end)
+
 				local insertOrder = (#siblings + 1) * 10
 				for idx, sib in ipairs(siblings) do
 					local sibMidY = sib.AbsolutePosition.Y + sib.AbsoluteSize.Y * 0.5
@@ -1854,6 +1877,7 @@ function Library:CreateWindow(options)
 						placeholder.LayoutOrder = sectionCard.LayoutOrder
 						createStroke(placeholder, 1, win.CurrentTheme.Accent, 0.4)
 						placeholder.Parent = sectionCard.Parent
+
 						sectionCard.AutomaticSize = Enum.AutomaticSize.None
 						sectionCard.Size = UDim2.fromOffset(curSize.X, curSize.Y)
 						sectionCard.ZIndex = 20
@@ -1952,13 +1976,16 @@ function Library:CreateWindow(options)
 								dhPad.PaddingLeft = UDim.new(0, 6)
 								dhPad.PaddingRight = UDim.new(0, 6)
 								dhPad.Parent = detachedHost
+
 								sectionCard.Position = UDim2.fromOffset(0, 0)
 								sectionCard.Size = UDim2.new(1, 0, 0, 26)
 								sectionCard.AutomaticSize = Enum.AutomaticSize.Y
 								sectionCard.ZIndex = 1
 								sectionCard.Parent = detachedHost
+
 								detachedRecord = { frame = detachedHost, w = cardW, h = cardH }
 								table.insert(win.DetachedWindows, detachedRecord)
+
 								sectionCard:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 									if isDetached and detachedHost and detachedHost.Parent then
 										local newH = sectionCard.AbsoluteSize.Y + 12
@@ -1968,6 +1995,7 @@ function Library:CreateWindow(options)
 										end
 									end
 								end)
+
 								normalizeColumnOrders(leftCol)
 								normalizeColumnOrders(rightCol)
 							else
@@ -2011,9 +2039,8 @@ function Library:CreateWindow(options)
 				sectionCard.Visible = vis
 			end
 
-			local function createColorPicker(parent, initialColor, callback)
-				local h, s, v = Color3.toHSV(initialColor)
-				local currentColor = initialColor
+			local function createColorPicker(parent, currentColor, callback)
+				local h, s, v = Color3.toHSV(currentColor)
 
 				local pickerDrawer = Instance.new("Frame")
 				pickerDrawer.Size = UDim2.new(1, 0, 0, 0)
@@ -2308,11 +2335,13 @@ function Library:CreateWindow(options)
 					win:BindTheme(bindBtn, "BackgroundColor3", "Tertiary")
 					win:BindTheme(bindBtn, "TextColor3", "Text")
 					win:BindTheme(bindStroke, "Color", "Stroke")
+
 					local waiting = false
 					bindBtn.MouseButton1Click:Connect(function()
 						waiting = true
 						bindBtn.Text = "..."
 					end)
+
 					UserInputService.InputBegan:Connect(function(input, gp)
 						if not waiting or gp then
 							return
@@ -2330,6 +2359,7 @@ function Library:CreateWindow(options)
 							win:ScheduleAutoSave()
 						end
 					end)
+
 					if not cfg.NoSave then
 						registerControl(flag .. "/keybind", function() return bindBtn.Text end, function(val)
 							bindBtn.Text = val
@@ -2544,7 +2574,9 @@ function Library:CreateWindow(options)
 						optBtn.TextXAlignment = Enum.TextXAlignment.Left
 						optBtn.AutoButtonColor = false
 						optBtn.Parent = listFrame
+
 						table.insert(optionButtons, { btn = optBtn, value = opt })
+
 						optBtn.MouseEnter:Connect(function()
 							if opt ~= selected then
 								TweenService:Create(optBtn, FAST_TWEEN, {
@@ -2552,6 +2584,7 @@ function Library:CreateWindow(options)
 								}):Play()
 							end
 						end)
+
 						optBtn.MouseLeave:Connect(function()
 							if opt ~= selected then
 								TweenService:Create(optBtn, FAST_TWEEN, {
@@ -2559,6 +2592,7 @@ function Library:CreateWindow(options)
 								}):Play()
 							end
 						end)
+
 						optBtn.MouseButton1Click:Connect(function()
 							setDropdownOpen(false)
 							setSelected(opt)
@@ -2733,16 +2767,6 @@ function Library:CreateWindow(options)
 					end
 				end
 
-				local function getSelectedList()
-					local list = {}
-					for _, opt in ipairs(optionsList) do
-						if selectedSet[opt] then
-							table.insert(list, opt)
-						end
-					end
-					return list
-				end
-
 				for _, opt in ipairs(optionsList) do
 					local optBtn = Instance.new("TextButton")
 					optBtn.Size = UDim2.new(1, 0, 0, 20)
@@ -2759,28 +2783,12 @@ function Library:CreateWindow(options)
 
 					table.insert(optionButtons, { btn = optBtn, value = opt })
 
-					optBtn.MouseEnter:Connect(function()
-						if not selectedSet[opt] then
-							TweenService:Create(optBtn, FAST_TWEEN, {
-								BackgroundColor3 = win.CurrentTheme.Tertiary,
-							}):Play()
-						end
-					end)
-
-					optBtn.MouseLeave:Connect(function()
-						if not selectedSet[opt] then
-							TweenService:Create(optBtn, FAST_TWEEN, {
-								BackgroundColor3 = win.CurrentTheme.Background,
-							}):Play()
-						end
-					end)
-
 					optBtn.MouseButton1Click:Connect(function()
-						selectedSet[opt] = (not selectedSet[opt]) or nil
+						selectedSet[opt] = not selectedSet[opt]
 						valueLabel.Text = formatSelected()
 						refreshColors()
 						if cfg.Callback then
-							cfg.Callback(getSelectedList())
+							cfg.Callback(selectedSet)
 						end
 						win:ScheduleAutoSave()
 					end)
@@ -2788,23 +2796,17 @@ function Library:CreateWindow(options)
 
 				win:OnThemeChanged(refreshColors)
 
-				local function setSelected(newSet)
-					selectedSet = {}
-					if type(newSet) == "table" then
-						for _, v in ipairs(newSet) do
-							selectedSet[v] = true
-						end
-					end
-					valueLabel.Text = formatSelected()
-					refreshColors()
-					if cfg.Callback then
-						cfg.Callback(getSelectedList())
-					end
-					win:ScheduleAutoSave()
-				end
-
 				if not cfg.NoSave then
-					registerControl(flag, getSelectedList, setSelected, cfg.Default)
+					registerControl(flag, function() return selectedSet end, function(savedSet)
+						if type(savedSet) == "table" then
+							selectedSet = cloneTable(savedSet)
+							valueLabel.Text = formatSelected()
+							refreshColors()
+							if cfg.Callback then
+								cfg.Callback(selectedSet)
+							end
+						end
+					end, defaultSet)
 				end
 
 				trigger.MouseButton1Click:Connect(function()
@@ -2812,22 +2814,145 @@ function Library:CreateWindow(options)
 				end)
 
 				return {
-					Set = setSelected,
-					Get = getSelectedList,
+					Get = function()
+						return selectedSet
+					end,
 				}
 			end
 
 			function sectionObj:AddSlider(cfg)
 				local minVal = cfg.Min or 0
 				local maxVal = cfg.Max or 100
-				local defaultVal = math.clamp(cfg.Default or minVal, minVal, maxVal)
-				local rounding = cfg.Rounding or 1
-				local suffix = cfg.Suffix or ""
-				local value = defaultVal
+				local stepVal = cfg.Step or 1
+				local defaultVal = cfg.Default or minVal
+				local val = defaultVal
+				local unit = cfg.Unit or ""
+				local flag = makeFlag(cfg.Flag, cfg.Name)
+
+				local container = Instance.new("Frame")
+				container.Size = UDim2.new(1, 0, 0, 32)
+				container.BackgroundTransparency = 1
+				container.BorderSizePixel = 0
+				container.Parent = sectionBody
+
+				local label = Instance.new("TextLabel")
+				label.Size = UDim2.new(1, 0, 0, 14)
+				label.Position = UDim2.fromOffset(0, 0)
+				label.BackgroundTransparency = 1
+				label.BorderSizePixel = 0
+				label.Font = Enum.Font.Code
+				label.Text = cfg.Name
+				label.TextColor3 = win.CurrentTheme.SubText
+				label.TextSize = 11
+				label.TextXAlignment = Enum.TextXAlignment.Left
+				label.Parent = container
+				win:BindTheme(label, "TextColor3", "SubText")
+
+				local track = Instance.new("TextButton")
+				track.Size = UDim2.new(1, 0, 0, 15)
+				track.Position = UDim2.fromOffset(0, 16)
+				track.BackgroundColor3 = win.CurrentTheme.Tertiary
+				track.BorderSizePixel = 0
+				track.Selectable = false
+				track.Text = ""
+				track.AutoButtonColor = false
+				track.Parent = container
+				local trackStroke = createStroke(track, 1, win.CurrentTheme.Stroke, 0)
+				win:BindTheme(track, "BackgroundColor3", "Tertiary")
+				win:BindTheme(trackStroke, "Color", "Stroke")
+
+				local ratio = (val - minVal) / math.max(1, maxVal - minVal)
+				local fill = Instance.new("Frame")
+				fill.Size = UDim2.fromScale(math.clamp(ratio, 0, 1), 1)
+				fill.BackgroundColor3 = win.CurrentTheme.Accent
+				fill.BorderSizePixel = 0
+				fill.ZIndex = 2
+				fill.Parent = track
+				win:BindTheme(fill, "BackgroundColor3", "Accent")
+
+				local fillShadow = createShadow(fill, {
+					BlurRadius = 8,
+					Color = win.CurrentTheme.Accent,
+					Enabled = win.ToggleGlowEnabled,
+					Spread = UDim2.fromOffset(1, 1),
+					Transparency = 0.35,
+					ShowBehindParent = true,
+					ZIndex = -1,
+				})
+				win:BindTheme(fillShadow, "Color", "Accent")
+				table.insert(win.ToggleShadows, { shadow = fillShadow, getState = function() return true end })
+
+				local valText = Instance.new("TextLabel")
+				valText.Size = UDim2.fromScale(1, 1)
+				valText.BackgroundTransparency = 1
+				valText.BorderSizePixel = 0
+				valText.Font = Enum.Font.Code
+				valText.Text = tostring(val) .. unit .. "/" .. tostring(maxVal) .. unit
+				valText.TextColor3 = Color3.fromRGB(255, 255, 255)
+				valText.TextStrokeTransparency = 0
+				valText.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+				valText.TextSize = 11
+				valText.ZIndex = 4
+				valText.Parent = track
+
+				local sliding = false
+				local function setValue(newVal)
+					val = math.clamp(newVal, minVal, maxVal)
+					local newRatio = (val - minVal) / math.max(1, maxVal - minVal)
+					fill.Size = UDim2.fromScale(newRatio, 1)
+					valText.Text = tostring(val) .. unit .. "/" .. tostring(maxVal) .. unit
+					if cfg.Callback then
+						cfg.Callback(val)
+					end
+				end
+
+				local function updateFromInput(xPos)
+					local rel = math.clamp((xPos - track.AbsolutePosition.X) / math.max(1, track.AbsoluteSize.X), 0, 1)
+					local raw = minVal + rel * (maxVal - minVal)
+					local stepped = math.round(raw / stepVal) * stepVal
+					setValue(stepped)
+				end
+
+				track.InputBegan:Connect(function(input)
+					if input.UserInputType == Enum.UserInputType.MouseButton1 then
+						sliding = true
+						updateFromInput(input.Position.X)
+					end
+				end)
+
+				UserInputService.InputChanged:Connect(function(input)
+					if sliding and input.UserInputType == Enum.UserInputType.MouseMovement then
+						updateFromInput(input.Position.X)
+					end
+				end)
+
+				UserInputService.InputEnded:Connect(function(input)
+					if input.UserInputType == Enum.UserInputType.MouseButton1 and sliding then
+						sliding = false
+						win:ScheduleAutoSave()
+					end
+				end)
+
+				if not cfg.NoSave then
+					registerControl(flag, function() return val end, setValue, defaultVal)
+				end
+
+				return {
+					Set = setValue,
+					Get = function()
+						return val
+					end,
+				}
+			end
+
+			function sectionObj:AddColorBox(cfg)
+				local defaultColor = cfg.Default or Color3.fromRGB(255, 255, 255)
+				local currentColor = defaultColor
+				local open = false
 				local flag = makeFlag(cfg.Flag, cfg.Name)
 
 				local wrapper = Instance.new("Frame")
-				wrapper.Size = UDim2.new(1, 0, 0, 32)
+				wrapper.Size = UDim2.new(1, 0, 0, 20)
 				wrapper.AutomaticSize = Enum.AutomaticSize.Y
 				wrapper.BackgroundTransparency = 1
 				wrapper.BorderSizePixel = 0
@@ -2838,332 +2963,229 @@ function Library:CreateWindow(options)
 				wrapLayout.Padding = UDim.new(0, 4)
 				wrapLayout.Parent = wrapper
 
-				local headerRow = Instance.new("Frame")
-				headerRow.Size = UDim2.new(1, 0, 0, 14)
+				local headerRow = Instance.new("TextButton")
+				headerRow.Size = UDim2.new(1, 0, 0, 20)
 				headerRow.BackgroundTransparency = 1
 				headerRow.BorderSizePixel = 0
+				headerRow.Selectable = false
+				headerRow.Text = ""
+				headerRow.AutoButtonColor = false
 				headerRow.LayoutOrder = 1
 				headerRow.Parent = wrapper
 
-				local nameLabel = Instance.new("TextLabel")
-				nameLabel.Size = UDim2.new(1, -60, 1, 0)
-				nameLabel.BackgroundTransparency = 1
-				nameLabel.Font = Enum.Font.Code
-				nameLabel.Text = cfg.Name
-				nameLabel.TextColor3 = win.CurrentTheme.InactiveText
-				nameLabel.TextSize = 12
-				nameLabel.TextXAlignment = Enum.TextXAlignment.Left
-				nameLabel.Parent = headerRow
-				win:BindTheme(nameLabel, "TextColor3", "InactiveText")
+				local label = Instance.new("TextLabel")
+				label.Size = UDim2.new(1, -34, 1, 0)
+				label.Position = UDim2.fromOffset(0, 0)
+				label.BackgroundTransparency = 1
+				label.BorderSizePixel = 0
+				label.Font = Enum.Font.Code
+				label.Text = cfg.Name
+				label.TextColor3 = win.CurrentTheme.SubText
+				label.TextSize = 11
+				label.TextXAlignment = Enum.TextXAlignment.Left
+				label.Parent = headerRow
+				win:BindTheme(label, "TextColor3", "SubText")
 
-				local valueLabel = Instance.new("TextLabel")
-				valueLabel.Size = UDim2.fromOffset(60, 14)
-				valueLabel.Position = UDim2.new(1, -60, 0, 0)
-				valueLabel.BackgroundTransparency = 1
-				valueLabel.Font = Enum.Font.Code
-				valueLabel.Text = tostring(value) .. suffix
-				valueLabel.TextColor3 = win.CurrentTheme.Text
-				valueLabel.TextSize = 11
-				valueLabel.TextXAlignment = Enum.TextXAlignment.Right
-				valueLabel.Parent = headerRow
-				win:BindTheme(valueLabel, "TextColor3", "Text")
+				local colorBox = Instance.new("Frame")
+				colorBox.Size = UDim2.fromOffset(22, 11)
+				colorBox.Position = UDim2.new(1, -22, 0.5, -5)
+				colorBox.BackgroundColor3 = currentColor
+				colorBox.BorderSizePixel = 0
+				colorBox.Parent = headerRow
+				local cbStroke = createStroke(colorBox, 1, win.CurrentTheme.Stroke, 0)
+				win:BindTheme(cbStroke, "Color", "Stroke")
 
-				local sliderBg = Instance.new("Frame")
-				sliderBg.Size = UDim2.new(1, 0, 0, 8)
-				sliderBg.BackgroundColor3 = win.CurrentTheme.Tertiary
-				sliderBg.BorderSizePixel = 0
-				sliderBg.LayoutOrder = 2
-				sliderBg.Parent = wrapper
-				local bgStroke = createStroke(sliderBg, 1, win.CurrentTheme.Stroke, 0)
-				win:BindTheme(sliderBg, "BackgroundColor3", "Tertiary")
-				win:BindTheme(bgStroke, "Color", "Stroke")
-
-				local fill = Instance.new("Frame")
-				fill.Size = UDim2.new((value - minVal) / (maxVal - minVal), 0, 1, 0)
-				fill.BackgroundColor3 = win.CurrentTheme.Accent
-				fill.BorderSizePixel = 0
-				fill.Parent = sliderBg
-				win:BindTheme(fill, "BackgroundColor3", "Accent")
-
-				local fillGlow = createShadow(fill, {
-					BlurRadius = 6,
-					Color = win.CurrentTheme.Accent,
+				local boxShadow = createShadow(colorBox, {
+					BlurRadius = 8,
+					Color = currentColor,
 					Enabled = win.ToggleGlowEnabled,
 					Spread = UDim2.fromOffset(1, 1),
 					Transparency = 0.4,
 					ShowBehindParent = true,
 					ZIndex = -1,
 				})
-				win:BindTheme(fillGlow, "Color", "Accent")
+				table.insert(win.ToggleShadows, { shadow = boxShadow, getState = function() return true end })
 
-				local sliderBtn = Instance.new("TextButton")
-				sliderBtn.Size = UDim2.fromScale(1, 1)
-				sliderBtn.BackgroundTransparency = 1
-				sliderBtn.Text = ""
-				sliderBtn.AutoButtonColor = false
-				sliderBtn.Parent = sliderBg
-
-				local draggingSlider = false
-
-				local function updateFromMouse(x)
-					local rel = math.clamp((x - sliderBg.AbsolutePosition.X) / math.max(1, sliderBg.AbsoluteSize.X), 0, 1)
-					local raw = minVal + (maxVal - minVal) * rel
-					local rounded = math.floor(raw / rounding + 0.5) * rounding
-					rounded = math.clamp(rounded, minVal, maxVal)
-					value = rounded
-					fill.Size = UDim2.new((value - minVal) / (maxVal - minVal), 0, 1, 0)
-					valueLabel.Text = tostring(value) .. suffix
+				local pickerDrawer, setPickerColor, getPickerColor = createColorPicker(wrapper, currentColor, function(c)
+					colorBox.BackgroundColor3 = c
+					boxShadow.Color = c
 					if cfg.Callback then
-						cfg.Callback(value)
-					end
-				end
-
-				sliderBtn.InputBegan:Connect(function(input)
-					if input.UserInputType == Enum.UserInputType.MouseButton1 then
-						draggingSlider = true
-						updateFromMouse(input.Position.X)
+						cfg.Callback(c)
 					end
 				end)
-
-				UserInputService.InputChanged:Connect(function(input)
-					if draggingSlider and input.UserInputType == Enum.UserInputType.MouseMovement then
-						updateFromMouse(input.Position.X)
-					end
-				end)
-
-				UserInputService.InputEnded:Connect(function(input)
-					if input.UserInputType == Enum.UserInputType.MouseButton1 and draggingSlider then
-						draggingSlider = false
-						win:ScheduleAutoSave()
-					end
-				end)
-
-				local function setValue(v)
-					value = math.clamp(tonumber(v) or minVal, minVal, maxVal)
-					fill.Size = UDim2.new((value - minVal) / (maxVal - minVal), 0, 1, 0)
-					valueLabel.Text = tostring(value) .. suffix
-					if cfg.Callback then
-						cfg.Callback(value)
-					end
-					win:ScheduleAutoSave()
-				end
+				pickerDrawer.LayoutOrder = 2
 
 				if not cfg.NoSave then
-					registerControl(flag, function() return value end, setValue, defaultVal)
+					registerControl(flag, getPickerColor, setPickerColor, defaultColor)
 				end
 
-				return {
-					Set = setValue,
-					Get = function() return value end,
-				}
+				headerRow.MouseButton1Click:Connect(function()
+					open = not open
+					pickerDrawer.Visible = open
+				end)
 			end
 
 			function sectionObj:AddButton(cfg)
-				local wrapper = Instance.new("TextButton")
-				wrapper.Size = UDim2.new(1, 0, 0, 22)
-				wrapper.BackgroundColor3 = win.CurrentTheme.Tertiary
-				wrapper.BorderSizePixel = 0
-				wrapper.Selectable = false
-				wrapper.Font = Enum.Font.Code
-				wrapper.Text = cfg.Name
-				wrapper.TextColor3 = win.CurrentTheme.Text
-				wrapper.TextSize = 12
-				wrapper.AutoButtonColor = false
-				wrapper.Parent = sectionBody
-				local stroke = createStroke(wrapper, 1, win.CurrentTheme.Stroke, 0)
-				win:BindTheme(wrapper, "BackgroundColor3", "Tertiary")
-				win:BindTheme(wrapper, "TextColor3", "Text")
-				win:BindTheme(stroke, "Color", "Stroke")
+				local btn = Instance.new("TextButton")
+				btn.Size = UDim2.new(1, 0, 0, 22)
+				btn.BackgroundColor3 = win.CurrentTheme.Tertiary
+				btn.BorderSizePixel = 0
+				btn.Selectable = false
+				btn.Font = Enum.Font.Code
+				btn.Text = cfg.Name or "Button"
+				btn.TextColor3 = win.CurrentTheme.Text
+				btn.TextSize = 11
+				btn.AutoButtonColor = false
+				btn.Parent = sectionBody
+				local btnStroke = createStroke(btn, 1, win.CurrentTheme.Stroke, 0)
+				win:BindTheme(btn, "BackgroundColor3", "Tertiary")
+				win:BindTheme(btn, "TextColor3", "Text")
+				win:BindTheme(btnStroke, "Color", "Stroke")
 
-				wrapper.MouseEnter:Connect(function()
-					TweenService:Create(wrapper, FAST_TWEEN, {
-						BackgroundColor3 = win.CurrentTheme.Background,
-					}):Play()
+				btn.MouseEnter:Connect(function()
+					TweenService:Create(btnStroke, FAST_TWEEN, { Color = win.CurrentTheme.Accent }):Play()
 				end)
 
-				wrapper.MouseLeave:Connect(function()
-					TweenService:Create(wrapper, FAST_TWEEN, {
-						BackgroundColor3 = win.CurrentTheme.Tertiary,
-					}):Play()
+				btn.MouseLeave:Connect(function()
+					TweenService:Create(btnStroke, FAST_TWEEN, { Color = win.CurrentTheme.Stroke }):Play()
 				end)
 
-				wrapper.MouseButton1Click:Connect(function()
+				btn.MouseButton1Click:Connect(function()
+					TweenService:Create(btn, FAST_TWEEN, { BackgroundColor3 = win.CurrentTheme.Background }):Play()
+					task.delay(0.1, function()
+						if btn and btn.Parent then
+							TweenService:Create(btn, FAST_TWEEN, { BackgroundColor3 = win.CurrentTheme.Tertiary }):Play()
+						end
+					end)
 					if cfg.Callback then
 						cfg.Callback()
 					end
 				end)
 
-				return {
-					SetText = function(t)
-						wrapper.Text = t
-					end,
-				}
+				return btn
 			end
 
 			function sectionObj:AddTextbox(cfg)
-				local defaultVal = cfg.Default or ""
-				local value = defaultVal
+				local defaultTxt = cfg.Default or ""
 				local flag = makeFlag(cfg.Flag, cfg.Name)
 
-				local wrapper = Instance.new("Frame")
-				wrapper.Size = UDim2.new(1, 0, 0, 36)
-				wrapper.AutomaticSize = Enum.AutomaticSize.Y
-				wrapper.BackgroundTransparency = 1
-				wrapper.BorderSizePixel = 0
-				wrapper.Parent = sectionBody
+				local container = Instance.new("Frame")
+				container.Size = UDim2.new(1, 0, 0, 36)
+				container.BackgroundTransparency = 1
+				container.BorderSizePixel = 0
+				container.Parent = sectionBody
 
-				local wrapLayout = Instance.new("UIListLayout")
-				wrapLayout.SortOrder = Enum.SortOrder.LayoutOrder
-				wrapLayout.Padding = UDim.new(0, 3)
-				wrapLayout.Parent = wrapper
-
-				local nameLabel = Instance.new("TextLabel")
-				nameLabel.Size = UDim2.new(1, 0, 0, 14)
-				nameLabel.BackgroundTransparency = 1
-				nameLabel.BorderSizePixel = 0
-				nameLabel.Font = Enum.Font.Code
-				nameLabel.Text = cfg.Name
-				nameLabel.TextColor3 = win.CurrentTheme.SubText
-				nameLabel.TextSize = 11
-				nameLabel.TextXAlignment = Enum.TextXAlignment.Left
-				nameLabel.LayoutOrder = 1
-				nameLabel.Parent = wrapper
-				win:BindTheme(nameLabel, "TextColor3", "SubText")
-
-				local textBox = Instance.new("TextBox")
-				textBox.Size = UDim2.new(1, 0, 0, 20)
-				textBox.BackgroundColor3 = win.CurrentTheme.Tertiary
-				textBox.BorderSizePixel = 0
-				textBox.Font = Enum.Font.Code
-				textBox.Text = value
-				textBox.PlaceholderText = cfg.Placeholder or ""
-				textBox.PlaceholderColor3 = win.CurrentTheme.SubText
-				textBox.TextColor3 = win.CurrentTheme.Text
-				textBox.TextSize = 11
-				textBox.TextXAlignment = Enum.TextXAlignment.Left
-				textBox.ClearTextOnFocus = false
-				textBox.LayoutOrder = 2
-				textBox.Parent = wrapper
-				local textStroke = createStroke(textBox, 1, win.CurrentTheme.Stroke, 0)
-				local textPad = Instance.new("UIPadding")
-				textPad.PaddingLeft = UDim.new(0, 6)
-				textPad.PaddingRight = UDim.new(0, 6)
-				textPad.Parent = textBox
-				win:BindTheme(textBox, "BackgroundColor3", "Tertiary")
-				win:BindTheme(textBox, "TextColor3", "Text")
-				win:BindTheme(textStroke, "Color", "Stroke")
-
-				local function setValue(v)
-					v = tostring(v or "")
-					if cfg.Numeric then
-						v = v:gsub("[^%d%.%-]", "")
-					end
-					value = v
-					if textBox.Text ~= v then
-						textBox.Text = v
-					end
-					if cfg.Callback then
-						cfg.Callback(v)
-					end
-					win:ScheduleAutoSave()
-				end
-
-				textBox:GetPropertyChangedSignal("Text"):Connect(function()
-					if textBox.Text ~= value then
-						setValue(textBox.Text)
-					end
-				end)
-
-				textBox.Focused:Connect(function()
-					TweenService:Create(textStroke, FAST_TWEEN, { Color = win.CurrentTheme.Accent }):Play()
-				end)
-
-				textBox.FocusLost:Connect(function()
-					TweenService:Create(textStroke, FAST_TWEEN, { Color = win.CurrentTheme.Stroke }):Play()
-				end)
-
-				if not cfg.NoSave then
-					registerControl(flag, function() return value end, setValue, defaultVal)
-				end
-
-				return {
-					Set = setValue,
-					Get = function() return value end,
-					TextBox = textBox,
-				}
-			end
-
-			function sectionObj:AddLabel(cfg)
 				local label = Instance.new("TextLabel")
-				label.Size = UDim2.new(1, 0, 0, 16)
-				label.AutomaticSize = Enum.AutomaticSize.Y
+				label.Size = UDim2.new(1, 0, 0, 14)
 				label.BackgroundTransparency = 1
 				label.BorderSizePixel = 0
 				label.Font = Enum.Font.Code
-				label.Text = cfg.Text or cfg.Name or ""
+				label.Text = cfg.Name or "Input"
 				label.TextColor3 = win.CurrentTheme.SubText
-				label.TextSize = cfg.TextSize or 11
-				label.TextWrapped = true
+				label.TextSize = 11
 				label.TextXAlignment = Enum.TextXAlignment.Left
-				label.Parent = sectionBody
+				label.Parent = container
 				win:BindTheme(label, "TextColor3", "SubText")
 
+				local box = Instance.new("TextBox")
+				box.Size = UDim2.new(1, 0, 0, 20)
+				box.Position = UDim2.fromOffset(0, 16)
+				box.BackgroundColor3 = win.CurrentTheme.Tertiary
+				box.BorderSizePixel = 0
+				box.Font = Enum.Font.Code
+				box.Text = defaultTxt
+				box.PlaceholderText = cfg.Placeholder or "enter text..."
+				box.PlaceholderColor3 = win.CurrentTheme.SubText
+				box.TextColor3 = win.CurrentTheme.Text
+				box.TextSize = 11
+				box.ClearTextOnFocus = cfg.ClearOnFocus or false
+				box.TextXAlignment = Enum.TextXAlignment.Left
+				box.Parent = container
+				local boxStroke = createStroke(box, 1, win.CurrentTheme.Stroke, 0)
+				win:BindTheme(box, "BackgroundColor3", "Tertiary")
+				win:BindTheme(box, "TextColor3", "Text")
+				win:BindTheme(box, "PlaceholderColor3", "SubText")
+				win:BindTheme(boxStroke, "Color", "Stroke")
+
+				local pad = Instance.new("UIPadding")
+				pad.PaddingLeft = UDim.new(0, 6)
+				pad.PaddingRight = UDim.new(0, 6)
+				pad.Parent = box
+
+				box.Focused:Connect(function()
+					TweenService:Create(boxStroke, FAST_TWEEN, { Color = win.CurrentTheme.Accent }):Play()
+				end)
+
+				box.FocusLost:Connect(function(enterPressed)
+					TweenService:Create(boxStroke, FAST_TWEEN, { Color = win.CurrentTheme.Stroke }):Play()
+					if cfg.Callback then
+						cfg.Callback(box.Text, enterPressed)
+					end
+					win:ScheduleAutoSave()
+				end)
+
+				if not cfg.NoSave then
+					registerControl(flag, function() return box.Text end, function(txt)
+						box.Text = tostring(txt)
+					end, defaultTxt)
+				end
+
 				return {
-					SetText = function(t)
-						label.Text = t
+					Set = function(txt)
+						box.Text = txt
+					end,
+					Get = function()
+						return box.Text
 					end,
 				}
 			end
 
 			function sectionObj:AddKeybind(cfg)
-				local defaultKey = cfg.Default
-				if type(defaultKey) == "string" then
-					defaultKey = Enum.KeyCode[defaultKey] or Enum.KeyCode.Unknown
-				end
-				defaultKey = defaultKey or Enum.KeyCode.Unknown
+				local defaultKey = cfg.Default or Enum.KeyCode.RightShift
 				local currentKey = defaultKey
+				local waiting = false
 				local flag = makeFlag(cfg.Flag, cfg.Name)
 
-				local wrapper = Instance.new("Frame")
-				wrapper.Size = UDim2.new(1, 0, 0, 18)
-				wrapper.BackgroundTransparency = 1
-				wrapper.BorderSizePixel = 0
-				wrapper.Parent = sectionBody
+				local row = Instance.new("Frame")
+				row.Size = UDim2.new(1, 0, 0, 20)
+				row.BackgroundTransparency = 1
+				row.BorderSizePixel = 0
+				row.Parent = sectionBody
 
 				local label = Instance.new("TextLabel")
-				label.Size = UDim2.new(1, -80, 1, 0)
+				label.Size = UDim2.new(1, -66, 1, 0)
 				label.BackgroundTransparency = 1
+				label.BorderSizePixel = 0
 				label.Font = Enum.Font.Code
-				label.Text = cfg.Name
-				label.TextColor3 = win.CurrentTheme.InactiveText
-				label.TextSize = 12
+				label.Text = cfg.Name or "Keybind"
+				label.TextColor3 = win.CurrentTheme.SubText
+				label.TextSize = 11
 				label.TextXAlignment = Enum.TextXAlignment.Left
-				label.Parent = wrapper
-				win:BindTheme(label, "TextColor3", "InactiveText")
+				label.Parent = row
+				win:BindTheme(label, "TextColor3", "SubText")
 
 				local bindBtn = Instance.new("TextButton")
-				bindBtn.Size = UDim2.fromOffset(70, 16)
-				bindBtn.Position = UDim2.new(1, -70, 0.5, -8)
+				bindBtn.Size = UDim2.fromOffset(60, 16)
+				bindBtn.Position = UDim2.new(1, -60, 0.5, -8)
 				bindBtn.BackgroundColor3 = win.CurrentTheme.Tertiary
 				bindBtn.BorderSizePixel = 0
+				bindBtn.Selectable = false
 				bindBtn.Font = Enum.Font.Code
-				bindBtn.Text = currentKey.Name
+				bindBtn.Text = if typeof(currentKey) == "EnumItem" then currentKey.Name else tostring(currentKey)
 				bindBtn.TextColor3 = win.CurrentTheme.Text
 				bindBtn.TextSize = 10
 				bindBtn.AutoButtonColor = false
-				bindBtn.Parent = wrapper
-				local stroke = createStroke(bindBtn, 1, win.CurrentTheme.Stroke, 0)
+				bindBtn.Parent = row
+				local bindStroke = createStroke(bindBtn, 1, win.CurrentTheme.Stroke, 0)
 				win:BindTheme(bindBtn, "BackgroundColor3", "Tertiary")
 				win:BindTheme(bindBtn, "TextColor3", "Text")
-				win:BindTheme(stroke, "Color", "Stroke")
+				win:BindTheme(bindStroke, "Color", "Stroke")
 
-				local waiting = false
-
-				local function setKey(key)
-					currentKey = key
-					bindBtn.Text = key.Name
-					if cfg.Callback then
-						cfg.Callback(key)
+				local function setKey(keyCode)
+					currentKey = keyCode
+					bindBtn.Text = keyCode.Name
+					if cfg.ChangedCallback then
+						cfg.ChangedCallback(currentKey)
 					end
 					win:ScheduleAutoSave()
 				end
@@ -3174,113 +3196,280 @@ function Library:CreateWindow(options)
 				end)
 
 				UserInputService.InputBegan:Connect(function(input, gp)
-					if not waiting or gp then
+					if gp then
 						return
 					end
-					if input.KeyCode ~= Enum.KeyCode.Unknown then
-						waiting = false
-						setKey(input.KeyCode)
+					if waiting then
+						if input.KeyCode ~= Enum.KeyCode.Unknown then
+							waiting = false
+							setKey(input.KeyCode)
+						end
+					elseif typeof(currentKey) == "EnumItem" and input.KeyCode == currentKey then
+						if cfg.Callback then
+							cfg.Callback()
+						end
 					end
 				end)
 
 				if not cfg.NoSave then
-					registerControl(flag, function() return currentKey.Name end, function(val)
-						if type(val) == "string" and Enum.KeyCode[val] then
-							setKey(Enum.KeyCode[val])
-						end
-					end, defaultKey.Name)
+					registerControl(flag, function() return currentKey end, setKey, defaultKey)
 				end
 
 				return {
 					Set = setKey,
-					Get = function() return currentKey end,
+					Get = function()
+						return currentKey
+					end,
 				}
 			end
 
-			function sectionObj:AddColorPicker(cfg)
-				local defaultColor = cfg.Default or Color3.fromRGB(255, 255, 255)
-				local open = false
+			function sectionObj:AddLabel(cfg)
+				local txt = if type(cfg) == "string" then cfg else (cfg.Text or "")
+				local lbl = Instance.new("TextLabel")
+				lbl.Size = UDim2.new(1, 0, 0, 16)
+				lbl.BackgroundTransparency = 1
+				lbl.BorderSizePixel = 0
+				lbl.Font = Enum.Font.Code
+				lbl.Text = txt
+				lbl.TextColor3 = win.CurrentTheme.SubText
+				lbl.TextSize = 11
+				lbl.TextXAlignment = if type(cfg) == "table" and cfg.Alignment then cfg.Alignment else Enum.TextXAlignment.Left
+				lbl.Parent = sectionBody
+				win:BindTheme(lbl, "TextColor3", "SubText")
+
+				return {
+					Set = function(newText)
+						lbl.Text = newText
+					end,
+				}
+			end
+
+			function sectionObj:AddDivider()
+				local line = Instance.new("Frame")
+				line.Size = UDim2.new(1, 0, 0, 1)
+				line.BackgroundColor3 = win.CurrentTheme.Stroke
+				line.BorderSizePixel = 0
+				line.Parent = sectionBody
+				win:BindTheme(line, "BackgroundColor3", "Stroke")
+				return line
+			end
+
+			function sectionObj:AddCustom(cfg)
+				local host = Instance.new("Frame")
+				host.Size = UDim2.new(1, 0, 0, cfg.Height or 0)
+				if not cfg.Height then
+					host.AutomaticSize = Enum.AutomaticSize.Y
+				end
+				host.BackgroundTransparency = 1
+				host.BorderSizePixel = 0
+				host.Parent = sectionBody
+				if cfg.Builder then
+					return cfg.Builder(host, win, win.CurrentTheme)
+				end
+				return host
+			end
+
+			function sectionObj:AddTargetList(cfg)
+				local selectedMap = {}
+				local defaultMap = {}
+				for _, entry in ipairs(cfg.InitialTargets or {}) do
+					defaultMap[entry.Name] = entry.Selected or false
+				end
+				local showAvatars = if cfg.ShowAvatars == nil then win.ShowTargetAvatars else cfg.ShowAvatars
+				local rowEntries = {}
 				local flag = makeFlag(cfg.Flag, cfg.Name)
 
-				local wrapper = Instance.new("Frame")
-				wrapper.Size = UDim2.new(1, 0, 0, 18)
-				wrapper.AutomaticSize = Enum.AutomaticSize.Y
-				wrapper.BackgroundTransparency = 1
-				wrapper.BorderSizePixel = 0
-				wrapper.Parent = sectionBody
+				local listHost = Instance.new("Frame")
+				listHost.Size = UDim2.new(1, 0, 0, 0)
+				listHost.AutomaticSize = Enum.AutomaticSize.Y
+				listHost.BackgroundColor3 = win.CurrentTheme.Background
+				listHost.BorderSizePixel = 0
+				listHost.Parent = sectionBody
+				local listHostStroke = createStroke(listHost, 1, win.CurrentTheme.Stroke, 0)
+				win:BindTheme(listHost, "BackgroundColor3", "Background")
+				win:BindTheme(listHostStroke, "Color", "Stroke")
 
-				local wrapLayout = Instance.new("UIListLayout")
-				wrapLayout.SortOrder = Enum.SortOrder.LayoutOrder
-				wrapLayout.Padding = UDim.new(0, 4)
-				wrapLayout.Parent = wrapper
+				local listPad = Instance.new("UIPadding")
+				listPad.PaddingTop = UDim.new(0, 6)
+				listPad.PaddingBottom = UDim.new(0, 6)
+				listPad.PaddingLeft = UDim.new(0, 6)
+				listPad.PaddingRight = UDim.new(0, 6)
+				listPad.Parent = listHost
 
-				local row = Instance.new("Frame")
-				row.Size = UDim2.new(1, 0, 0, 18)
-				row.BackgroundTransparency = 1
-				row.BorderSizePixel = 0
-				row.LayoutOrder = 1
-				row.Parent = wrapper
+				local listLayout = Instance.new("UIListLayout")
+				listLayout.Padding = UDim.new(0, 4)
+				listLayout.SortOrder = Enum.SortOrder.LayoutOrder
+				listLayout.Parent = listHost
 
-				local labelBtn = Instance.new("TextButton")
-				labelBtn.Size = UDim2.new(1, -50, 1, 0)
-				labelBtn.BackgroundTransparency = 1
-				labelBtn.Font = Enum.Font.Code
-				labelBtn.Text = cfg.Name
-				labelBtn.TextColor3 = win.CurrentTheme.InactiveText
-				labelBtn.TextSize = 12
-				labelBtn.TextXAlignment = Enum.TextXAlignment.Left
-				labelBtn.AutoButtonColor = false
-				labelBtn.Parent = row
-				win:BindTheme(labelBtn, "TextColor3", "InactiveText")
+				local listTitle = Instance.new("TextLabel")
+				listTitle.Size = UDim2.new(1, 0, 0, 16)
+				listTitle.BackgroundTransparency = 1
+				listTitle.BorderSizePixel = 0
+				listTitle.Font = Enum.Font.Code
+				listTitle.Text = cfg.Name
+				listTitle.TextColor3 = win.CurrentTheme.SubText
+				listTitle.TextSize = 11
+				listTitle.TextXAlignment = Enum.TextXAlignment.Left
+				listTitle.LayoutOrder = 0
+				listTitle.Parent = listHost
+				win:BindTheme(listTitle, "TextColor3", "SubText")
 
-				local swatchBtn = Instance.new("TextButton")
-				swatchBtn.Size = UDim2.fromOffset(22, 11)
-				swatchBtn.Position = UDim2.new(1, -22, 0.5, -5)
-				swatchBtn.BackgroundColor3 = defaultColor
-				swatchBtn.BorderSizePixel = 0
-				swatchBtn.Text = ""
-				swatchBtn.AutoButtonColor = false
-				swatchBtn.Parent = row
-				local stroke = createStroke(swatchBtn, 1, win.CurrentTheme.Stroke, 0)
-				win:BindTheme(stroke, "Color", "Stroke")
-
-				local glow = createShadow(swatchBtn, {
-					BlurRadius = 7,
-					Color = defaultColor,
-					Enabled = win.ToggleGlowEnabled,
-					Spread = UDim2.fromOffset(1, 1),
-					Transparency = 0.45,
-					ShowBehindParent = true,
-					ZIndex = -1,
-				})
-
-				local pickerDrawer, setPickerColor, getPickerColor = createColorPicker(wrapper, defaultColor, function(c)
-					swatchBtn.BackgroundColor3 = c
-					glow.Color = c
-					if cfg.Callback then
-						cfg.Callback(c)
+				local function refreshTargetRows()
+					local theme = win.CurrentTheme
+					for _, rowInfo in ipairs(rowEntries) do
+						local isSelected = selectedMap[rowInfo.name] == true
+						rowInfo.btn.BackgroundColor3 = if isSelected then theme.Tertiary else theme.Background
+						rowInfo.bottomLine.BackgroundColor3 = if isSelected then theme.Accent else theme.Stroke
+						rowInfo.bottomLine.BackgroundTransparency = if isSelected then 0 else 0.35
+						rowInfo.bottomGlow.Enabled = isSelected and win.ToggleGlowEnabled
+						rowInfo.bottomGlow.Color = theme.Accent
+						rowInfo.nameTxt.TextColor3 = if isSelected then theme.Text else theme.InactiveText
 					end
-				end)
-				pickerDrawer.LayoutOrder = 2
+				end
 
-				swatchBtn.MouseButton1Click:Connect(function()
-					open = not open
-					pickerDrawer.Visible = open
-				end)
+				local function populateTargets(names)
+					for _, rowInfo in ipairs(rowEntries) do
+						rowInfo.btn:Destroy()
+					end
+					table.clear(rowEntries)
+					table.clear(selectedMap)
+
+					for i, entry in ipairs(names or {}) do
+						local tName = entry.Name
+						local isSelected = entry.Selected or false
+						selectedMap[tName] = isSelected
+
+						local itemBtn = Instance.new("TextButton")
+						itemBtn.Size = UDim2.new(1, 0, 0, 24)
+						itemBtn.BackgroundColor3 = if isSelected then win.CurrentTheme.Tertiary else win.CurrentTheme.Background
+						itemBtn.Text = ""
+						itemBtn.AutoButtonColor = false
+						itemBtn.BorderSizePixel = 0
+						itemBtn.Selectable = false
+						itemBtn.LayoutOrder = i
+						itemBtn.Parent = listHost
+
+						local bottomLine = Instance.new("Frame")
+						bottomLine.Size = UDim2.new(1, 0, 0, 1)
+						bottomLine.Position = UDim2.new(0, 0, 1, -1)
+						bottomLine.BackgroundColor3 = if isSelected then win.CurrentTheme.Accent else win.CurrentTheme.Stroke
+						bottomLine.BackgroundTransparency = if isSelected then 0 else 0.35
+						bottomLine.BorderSizePixel = 0
+						bottomLine.ZIndex = 3
+						bottomLine.Parent = itemBtn
+
+						local bottomGlow = createShadow(bottomLine, {
+							BlurRadius = 6,
+							Color = win.CurrentTheme.Accent,
+							Enabled = isSelected and win.ToggleGlowEnabled,
+							Spread = UDim2.fromOffset(0, 1),
+							Transparency = 0.4,
+							ShowBehindParent = true,
+							ZIndex = -1,
+						})
+
+						local textOffsetX = 6
+						if showAvatars then
+							local avatarImg = Instance.new("ImageLabel")
+							avatarImg.Size = UDim2.fromOffset(16, 16)
+							avatarImg.Position = UDim2.new(0, 6, 0.5, -8)
+							avatarImg.BackgroundColor3 = win.CurrentTheme.Tertiary
+							avatarImg.BorderSizePixel = 0
+							avatarImg.Image = entry.Avatar or ""
+							avatarImg.ZIndex = 2
+							avatarImg.Parent = itemBtn
+							win:BindTheme(avatarImg, "BackgroundColor3", "Tertiary")
+
+							if not entry.Avatar then
+								task.spawn(function()
+									local uid = entry.UserId
+									if not uid then
+										local plr = Players:FindFirstChild(tName)
+										if plr then
+											uid = plr.UserId
+										else
+											local ok, fetchedId = pcall(function()
+												return Players:GetUserIdFromNameAsync(tName)
+											end)
+											if ok and fetchedId then
+												uid = fetchedId
+											end
+										end
+									end
+									if uid and avatarImg and avatarImg.Parent then
+										local ok, content = pcall(function()
+											return Players:GetUserThumbnailAsync(uid, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size48x48)
+										end)
+										if ok and content and avatarImg and avatarImg.Parent then
+											avatarImg.Image = content
+										end
+									end
+								end)
+							end
+							textOffsetX = 28
+						end
+
+						local nameTxt = Instance.new("TextLabel")
+						nameTxt.Size = UDim2.new(1, -(textOffsetX + 6), 1, 0)
+						nameTxt.Position = UDim2.fromOffset(textOffsetX, 0)
+						nameTxt.BackgroundTransparency = 1
+						nameTxt.BorderSizePixel = 0
+						nameTxt.Font = Enum.Font.Code
+						nameTxt.Text = tName
+						nameTxt.TextColor3 = if isSelected then win.CurrentTheme.Text else win.CurrentTheme.InactiveText
+						nameTxt.TextSize = 11
+						nameTxt.TextXAlignment = Enum.TextXAlignment.Left
+						nameTxt.Parent = itemBtn
+
+						table.insert(rowEntries, {
+							name = tName,
+							btn = itemBtn,
+							bottomLine = bottomLine,
+							bottomGlow = bottomGlow,
+							nameTxt = nameTxt,
+						})
+
+						itemBtn.MouseButton1Click:Connect(function()
+							selectedMap[tName] = not selectedMap[tName]
+							refreshTargetRows()
+							if cfg.Callback then
+								cfg.Callback(selectedMap)
+							end
+							win:ScheduleAutoSave()
+						end)
+					end
+				end
+
+				populateTargets(cfg.InitialTargets)
+				win:OnThemeChanged(refreshTargetRows)
 
 				if not cfg.NoSave then
-					registerControl(flag, getPickerColor, setPickerColor, defaultColor)
+					registerControl(flag, function() return selectedMap end, function(savedMap)
+						if type(savedMap) == "table" then
+							for k, v in pairs(savedMap) do
+								if selectedMap[k] ~= nil then
+									selectedMap[k] = v
+								end
+							end
+							refreshTargetRows()
+							if cfg.Callback then
+								cfg.Callback(selectedMap)
+							end
+						end
+					end, defaultMap)
 				end
 
 				return {
-					Set = setPickerColor,
-					Get = getPickerColor,
+					Refresh = populateTargets,
+					GetSelected = function()
+						return selectedMap
+					end,
 				}
 			end
 
-			for methodName, builder in pairs(Library.CustomElements) do
-				if not sectionObj[methodName] then
-					sectionObj[methodName] = builder
+			for methodName, builderFn in pairs(Library.CustomElements) do
+				sectionObj[methodName] = function(selfRef, cfg)
+					return builderFn(selfRef, cfg, win)
 				end
 			end
 
@@ -3290,257 +3479,407 @@ function Library:CreateWindow(options)
 		return tabObj
 	end
 
-	local function buildSettingsTab()
-		local settingsTab = windowObj:AddTab("Settings", options.SettingsTabIcon or "rbxassetid://134271374549103")
-		windowObj.SettingsTabIcon = settingsTab.Icon
-
-		local appearance = settingsTab:AddSection("Appearance", "left", true)
-
-		local themeNames = {}
-		for themeName in pairs(Themes) do
-			table.insert(themeNames, themeName)
-		end
-		table.sort(themeNames)
-
-		appearance:AddDropdown({
-			Name = "Theme",
-			Options = themeNames,
-			Default = windowObj.ThemeName,
-			Flag = "Settings/Theme",
-			Callback = function(v)
-				windowObj:SetTheme(v)
-			end,
-		})
-
-		appearance:AddColorPicker({
-			Name = "Accent",
-			Default = windowObj.CurrentTheme.Accent,
-			Flag = "Settings/Accent",
-			Callback = function(c)
-				windowObj:SetAccent(c)
-			end,
-		})
-
-		appearance:AddDropdown({
-			Name = "Border style",
-			Options = { "Triple Offset", "Double Crisp", "Minimal Hairline" },
-			Default = windowObj.BorderStyle,
-			Flag = "Settings/BorderStyle",
-			Callback = function(v)
-				windowObj:SetBorderStyle(v)
-			end,
-		})
-
-		local layout = settingsTab:AddSection("Layout", "right", true)
-
-		layout:AddDropdown({
-			Name = "Tab position",
-			Options = { "Top", "Left", "Left Rotated" },
-			Default = windowObj.TabPosition,
-			Flag = "Settings/TabPosition",
-			Callback = function(v)
-				windowObj:ApplyTabPosition(v)
-				windowObj:ScheduleAutoSave()
-			end,
-		})
-
-		layout:AddDropdown({
-			Name = "Drag effect",
-			Options = { "Normal", "Collapse", "Fade" },
-			Default = windowObj.DragEffect,
-			Flag = "Settings/DragEffect",
-			Callback = function(v)
-				windowObj:SetDragEffect(v)
-			end,
-		})
-
-		layout:AddDropdown({
-			Name = "Notification position",
-			Options = { "TopRight", "TopLeft", "BottomRight", "BottomLeft", "BottomCenter" },
-			Default = windowObj.NotificationPosition,
-			Flag = "Settings/NotificationPosition",
-			Callback = function(v)
-				windowObj:SetNotificationPosition(v)
-			end,
-		})
-
-		layout:AddToggle({
-			Name = "Allow detach",
-			Default = windowObj.AllowDetach,
-			Flag = "Settings/AllowDetach",
-			Callback = function(v)
-				windowObj.AllowDetach = v
-			end,
-		})
-
-		layout:AddKeybind({
-			Name = "Toggle key",
-			Default = windowObj.ToggleKey,
-			Flag = "Settings/ToggleKey",
-			Callback = function(k)
-				windowObj.ToggleKey = k
-			end,
-		})
-
-		local visual = settingsTab:AddSection("Visual", "left", true)
-
-		visual:AddToggle({
-			Name = "RGB accent",
-			Default = windowObj.RGBEnabled,
-			Flag = "Settings/RGB",
-			Callback = function(v)
-				windowObj.RGBEnabled = v
-			end,
-		})
-
-		visual:AddToggle({
-			Name = "Tab indicator glow",
-			Default = windowObj.TabIndicatorGlowEnabled,
-			Flag = "Settings/TabIndicatorGlow",
-			Callback = function(v)
-				windowObj.TabIndicatorGlowEnabled = v
-				tabIndicatorShadow.Enabled = v
-			end,
-		})
-
-		visual:AddToggle({
-			Name = "Toggle glow",
-			Default = windowObj.ToggleGlowEnabled,
-			Flag = "Settings/ToggleGlow",
-			Callback = function(v)
-				windowObj.ToggleGlowEnabled = v
-				for _, entry in ipairs(windowObj.ToggleShadows) do
-					if entry.shadow then
-						entry.shadow.Enabled = v and entry.getState()
-					end
-				end
-			end,
-		})
-
-		visual:AddToggle({
-			Name = "Group accent glow",
-			Default = windowObj.GroupAccentGlow,
-			Flag = "Settings/GroupAccentGlow",
-			Callback = function(v)
-				windowObj.GroupAccentGlow = v
-				for _, shadow in ipairs(windowObj.SectionShadows) do
-					if shadow then
-						shadow.Enabled = v
-					end
-				end
-			end,
-		})
-
-		local background = settingsTab:AddSection("Background", "right", true)
-
-		local bgTextBox
-		bgTextBox = background:AddTextbox({
-			Name = "Image URL or path",
-			Default = windowObj.BackgroundImage,
-			Flag = "Settings/BackgroundImage",
-			Callback = function(v)
-				windowObj.BackgroundImage = v
-			end,
-		})
-
-		background:AddButton({
-			Name = "Apply background",
-			Callback = function()
-				windowObj:SetBackgroundImage(bgTextBox:Get())
-			end,
-		})
-
-		background:AddSlider({
-			Name = "Background opacity",
-			Min = 0,
-			Max = 100,
-			Default = windowObj.BackgroundOpacity,
-			Suffix = "%",
-			Flag = "Settings/BackgroundOpacity",
-			Callback = function(v)
-				windowObj.BackgroundOpacity = v
-				windowObj:ApplyBackgroundVisuals()
-			end,
-		})
-
-		background:AddSlider({
-			Name = "Background contrast",
-			Min = 0,
-			Max = 100,
-			Default = windowObj.BackgroundContrast,
-			Suffix = "%",
-			Flag = "Settings/BackgroundContrast",
-			Callback = function(v)
-				windowObj.BackgroundContrast = v
-				windowObj:ApplyBackgroundVisuals()
-			end,
-		})
-
-		background:AddButton({
-			Name = "Clear background",
-			Callback = function()
-				bgTextBox:Set("")
-				windowObj:SetBackgroundImage("")
-			end,
-		})
-
-		local configSection = settingsTab:AddSection("Config", "left", true)
-
-		local nameBox
-		nameBox = configSection:AddTextbox({
-			Name = "Config name",
-			Default = windowObj.ConfigName,
-			NoSave = true,
-		})
-
-		configSection:AddButton({
-			Name = "Save config",
-			Callback = function()
-				local name = nameBox:Get()
-				if name ~= "" then
-					windowObj.ConfigName = name
-					windowObj:SaveConfig(name)
-					windowObj:Notify({ Title = "config", Description = "saved as " .. name, Duration = 2 })
-				end
-			end,
-		})
-
-		configSection:AddButton({
-			Name = "Load config",
-			Callback = function()
-				local name = nameBox:Get()
-				if name ~= "" then
-					windowObj.ConfigName = name
-					local ok = windowObj:LoadConfig(name)
-					windowObj:Notify({ Title = "config", Description = ok and ("loaded " .. name) or ("not found " .. name), Duration = 2 })
-				end
-			end,
-		})
-
-		configSection:AddButton({
-			Name = "Delete config",
-			Callback = function()
-				local name = nameBox:Get()
-				if name ~= "" then
-					windowObj:DeleteConfig(name)
-					windowObj:Notify({ Title = "config", Description = "deleted " .. name, Duration = 2 })
-				end
-			end,
-		})
-
-		configSection:AddButton({
-			Name = "Reset config",
-			Callback = function()
-				windowObj:ResetConfig()
-			end,
-		})
+	local SettingsTab = windowObj:AddTab("Settings", "rbxassetid://11932591062")
+	windowObj.SettingsTabIcon = SettingsTab.Icon
+	if SettingsTab.Icon then
+		SettingsTab.Icon.ImageColor3 = windowObj.SettingsIconColor
 	end
 
-	buildSettingsTab()
+	local themeSec = SettingsTab:AddSection("appearance", "left", true)
+	themeSec:AddDropdown({
+		Name = "preset theme",
+		Options = { "Dark", "Midnight", "Light", "Ocean", "Rose" },
+		Default = initialTheme,
+		NoSave = true,
+		Callback = function(choice)
+			windowObj:SetTheme(choice)
+		end,
+	})
+	themeSec:AddColorBox({
+		Name = "custom accent",
+		Default = activeTheme.Accent,
+		NoSave = true,
+		Callback = function(color)
+			windowObj:SetAccent(color)
+		end,
+	})
+	themeSec:AddToggle({
+		Name = "rgb accent",
+		Default = windowObj.RGBEnabled,
+		NoSave = true,
+		Callback = function(state)
+			windowObj.RGBEnabled = state
+			windowObj:ScheduleAutoSave()
+		end,
+	})
+	themeSec:AddDropdown({
+		Name = "notification position",
+		Options = { "TopRight", "TopLeft", "BottomRight", "BottomLeft", "BottomCenter" },
+		Default = windowObj.NotificationPosition,
+		NoSave = true,
+		Callback = function(choice)
+			windowObj:SetNotificationPosition(choice)
+		end,
+	})
+	themeSec:AddButton({
+		Name = "test notification",
+		Callback = function()
+			windowObj:Notify({
+				Title = "nocturne",
+				Description = "notification positioned at " .. windowObj.NotificationPosition,
+				Duration = 3,
+			})
+		end,
+	})
+	themeSec:AddDivider()
+	local bgUrlBox = themeSec:AddTextbox({
+		Name = "background url / file",
+		Default = windowObj.BackgroundImage,
+		Placeholder = "https://... or file.png",
+		NoSave = true,
+	})
+	themeSec:AddButton({
+		Name = "apply background",
+		Callback = function()
+			windowObj:SetBackgroundImage(bgUrlBox.Get())
+		end,
+	})
+	themeSec:AddButton({
+		Name = "clear background",
+		Callback = function()
+			bgUrlBox.Set("")
+			windowObj:SetBackgroundImage("")
+		end,
+	})
+	themeSec:AddSlider({
+		Name = "bg image opacity",
+		Min = 0,
+		Max = 100,
+		Step = 5,
+		Default = windowObj.BackgroundOpacity,
+		Unit = "%",
+		NoSave = true,
+		Callback = function(val)
+			windowObj:SetBackgroundOpacity(val)
+			windowObj:ScheduleAutoSave()
+		end,
+	})
+	themeSec:AddSlider({
+		Name = "bg contrast",
+		Min = 0,
+		Max = 100,
+		Step = 5,
+		Default = windowObj.BackgroundContrast,
+		Unit = "%",
+		NoSave = true,
+		Callback = function(val)
+			windowObj:SetBackgroundContrast(val)
+			windowObj:ScheduleAutoSave()
+		end,
+	})
+
+	local cfgSec = SettingsTab:AddSection("configs", "left", true)
+	local cfgNameBox = cfgSec:AddTextbox({
+		Name = "config name",
+		Default = windowObj.ConfigName,
+		Placeholder = "default",
+		NoSave = true,
+		Callback = function(txt)
+			if txt ~= "" then
+				windowObj.ConfigName = txt
+			end
+		end,
+	})
+	cfgSec:AddButton({
+		Name = "save config",
+		Callback = function()
+			local targetName = cfgNameBox.Get()
+			if targetName == "" then
+				targetName = "default"
+			end
+			windowObj:SaveConfig(targetName)
+			windowObj:Notify({
+				Title = "config",
+				Description = "saved " .. targetName,
+				Duration = 2.5,
+			})
+		end,
+	})
+	cfgSec:AddButton({
+		Name = "load config",
+		Callback = function()
+			local targetName = cfgNameBox.Get()
+			if targetName == "" then
+				targetName = "default"
+			end
+			local ok = windowObj:LoadConfig(targetName)
+			windowObj:Notify({
+				Title = "config",
+				Description = if ok then ("loaded " .. targetName) else ("not found: " .. targetName),
+				Duration = 2.5,
+			})
+		end,
+	})
+	cfgSec:AddButton({
+		Name = "reset to default",
+		Callback = function()
+			windowObj:ResetConfig()
+		end,
+	})
+	cfgSec:AddToggle({
+		Name = "auto save",
+		Default = windowObj.AutoSave,
+		NoSave = true,
+		Callback = function(state)
+			windowObj.AutoSave = state
+			if state then
+				windowObj:ScheduleAutoSave()
+			end
+		end,
+	})
+
+	local uiSec = SettingsTab:AddSection("interface and glow", "right", true)
+	uiSec:AddToggle({
+		Name = "tab indicator glow",
+		Default = windowObj.TabIndicatorGlowEnabled,
+		Color = activeTheme.Accent,
+		NoSave = true,
+		Callback = function(state)
+			windowObj.TabIndicatorGlowEnabled = state
+			tabIndicatorShadow.Enabled = state
+			windowObj:ScheduleAutoSave()
+		end,
+		ColorCallback = function(c)
+			tabIndicatorShadow.Color = c
+		end,
+	})
+	uiSec:AddToggle({
+		Name = "checkbox glow",
+		Default = windowObj.ToggleGlowEnabled,
+		NoSave = true,
+		Callback = function(state)
+			windowObj.ToggleGlowEnabled = state
+			for _, item in ipairs(windowObj.ToggleShadows) do
+				if item.shadow and item.shadow.Parent then
+					item.shadow.Enabled = state and item.getState()
+				end
+			end
+			windowObj:ScheduleAutoSave()
+		end,
+	})
+	uiSec:AddToggle({
+		Name = "groupbox top glow",
+		Default = windowObj.GroupAccentGlow,
+		NoSave = true,
+		Callback = function(state)
+			windowObj.GroupAccentGlow = state
+			for _, sh in ipairs(windowObj.SectionShadows) do
+				if sh and sh.Parent then
+					sh.Enabled = state
+				end
+			end
+			windowObj:ScheduleAutoSave()
+		end,
+	})
+	uiSec:AddColorBox({
+		Name = "settings icon color",
+		Default = windowObj.SettingsIconColor,
+		NoSave = true,
+		Callback = function(c)
+			windowObj.SettingsIconColor = c
+			if windowObj.SettingsTabIcon then
+				windowObj.SettingsTabIcon.ImageColor3 = c
+			end
+			windowObj:ScheduleAutoSave()
+		end,
+	})
+	uiSec:AddDropdown({
+		Name = "tab bar position",
+		Options = { "Top", "Left", "Left Rotated" },
+		Default = windowObj.TabPosition,
+		NoSave = true,
+		Callback = function(choice)
+			windowObj:SetTabPosition(choice)
+		end,
+	})
+	uiSec:AddToggle({
+		Name = "allow detach sections",
+		Default = windowObj.AllowDetach,
+		NoSave = true,
+		Callback = function(state)
+			windowObj.AllowDetach = state
+			windowObj:ScheduleAutoSave()
+		end,
+	})
+	uiSec:AddDropdown({
+		Name = "border offset style",
+		Options = { "Triple Offset", "Double Crisp", "Minimal Hairline" },
+		Default = windowObj.BorderStyle,
+		NoSave = true,
+		Callback = function(choice)
+			windowObj:SetBorderStyle(choice)
+		end,
+	})
+	uiSec:AddDropdown({
+		Name = "drag effect",
+		Options = { "Normal", "Collapse", "Fade" },
+		Default = windowObj.DragEffect,
+		NoSave = true,
+		Callback = function(choice)
+			windowObj:SetDragEffect(choice)
+		end,
+	})
+	uiSec:AddKeybind({
+		Name = "ui toggle key",
+		Default = windowObj.ToggleKey,
+		NoSave = true,
+		ChangedCallback = function(newKey)
+			windowObj.ToggleKey = newKey
+			windowObj:ScheduleAutoSave()
+		end,
+	})
+	uiSec:AddToggle({
+		Name = "ui toggle button",
+		Default = windowObj.ToggleButtonVisible,
+		NoSave = true,
+		Callback = function(state)
+			windowObj:SetToggleButtonVisible(state)
+		end,
+	})
+
+	if windowObj.TabPosition ~= "Top" then
+		windowObj:ApplyTabPosition(windowObj.TabPosition)
+	end
 
 	if not skipIntro then
-		task.defer(function()
+		task.spawn(function()
+			local useKeySystem = options.SkipKeySystem ~= true
+			local splashH = if useKeySystem then 204 else 172
+
+			local splashFrame = Instance.new("CanvasGroup")
+			splashFrame.Name = "NocturneSplash"
+			splashFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+			splashFrame.Size = UDim2.fromOffset(180, 0)
+			splashFrame.Position = UDim2.fromScale(0.5, 0.5)
+			splashFrame.BackgroundColor3 = activeTheme.Background
+			splashFrame.BorderSizePixel = 0
+			splashFrame.GroupTransparency = 1
+			splashFrame.ZIndex = 100
+			splashFrame.Parent = screenGui
+
+			createStroke(splashFrame, 1, activeTheme.Stroke, 0)
+			createShadow(splashFrame, {
+				BlurRadius = 22,
+				Color = Color3.fromRGB(0, 0, 0),
+				Spread = UDim2.fromOffset(3, 3),
+				Offset = UDim2.fromOffset(0, 4),
+				Transparency = 0.5,
+				ShowBehindParent = true,
+				ZIndex = -1,
+			})
+
+			local splashTop = Instance.new("Frame")
+			splashTop.Size = UDim2.new(1, 0, 0, 1)
+			splashTop.BackgroundColor3 = activeTheme.Accent
+			splashTop.BorderSizePixel = 0
+			splashTop.ZIndex = 102
+			splashTop.Parent = splashFrame
+
+			local starImg = Instance.new("ImageLabel")
+			starImg.AnchorPoint = Vector2.new(0.5, 0.5)
+			starImg.Size = UDim2.fromOffset(64, 64)
+			starImg.Position = UDim2.new(0.5, 0, 0, 50)
+			starImg.BackgroundTransparency = 1
+			starImg.Image = "rbxassetid://109353895321543"
+			starImg.ImageColor3 = activeTheme.Accent
+			starImg.ZIndex = 102
+			starImg.Parent = splashFrame
+
+			local splashTitle = Instance.new("TextLabel")
+			splashTitle.Size = UDim2.new(1, -16, 0, 20)
+			splashTitle.Position = UDim2.new(0, 8, 0, 96)
+			splashTitle.BackgroundTransparency = 1
+			splashTitle.Font = Enum.Font.Code
+			splashTitle.Text = "Nocturne"
+			splashTitle.TextColor3 = activeTheme.Text
+			splashTitle.TextSize = 16
+			splashTitle.ZIndex = 102
+			splashTitle.Parent = splashFrame
+
+			local splashSub = Instance.new("TextLabel")
+			splashSub.Size = UDim2.new(1, -16, 0, 14)
+			splashSub.Position = UDim2.new(0, 8, 0, 118)
+			splashSub.BackgroundTransparency = 1
+			splashSub.Font = Enum.Font.Code
+			splashSub.Text = "By Wornout"
+			splashSub.TextColor3 = activeTheme.SubText
+			splashSub.TextSize = 11
+			splashSub.ZIndex = 102
+			splashSub.Parent = splashFrame
+
+			local keyBox = nil
+			if useKeySystem then
+				keyBox = Instance.new("TextBox")
+				keyBox.Size = UDim2.new(1, -24, 0, 22)
+				keyBox.Position = UDim2.new(0, 12, 1, -34)
+				keyBox.BackgroundColor3 = activeTheme.Tertiary
+				keyBox.BorderSizePixel = 0
+				keyBox.Font = Enum.Font.Code
+				keyBox.Text = ""
+				keyBox.PlaceholderText = "key..."
+				keyBox.PlaceholderColor3 = activeTheme.SubText
+				keyBox.TextColor3 = activeTheme.Text
+				keyBox.TextSize = 11
+				keyBox.ClearTextOnFocus = false
+				keyBox.ZIndex = 102
+				keyBox.Parent = splashFrame
+				createStroke(keyBox, 1, activeTheme.Stroke, 0)
+			end
+
+			TweenService:Create(splashFrame, WINDOW_TWEEN, {
+				Size = UDim2.fromOffset(180, splashH),
+				GroupTransparency = 0,
+			}):Play()
+
+			if useKeySystem and keyBox then
+				local unlocked = false
+				local conn
+				conn = keyBox.FocusLost:Connect(function(enterPressed)
+					if not enterPressed then
+						return
+					end
+					if options.KeyValidator then
+						local ok = options.KeyValidator(keyBox.Text)
+						if ok then
+							unlocked = true
+							conn:Disconnect()
+						else
+							keyBox.Text = ""
+							keyBox.PlaceholderText = "invalid key..."
+						end
+					else
+						unlocked = true
+						conn:Disconnect()
+					end
+				end)
+				repeat
+					task.wait(0.05)
+				until unlocked
+			else
+				task.wait(1.35)
+			end
+
+			local outSplash = TweenService:Create(splashFrame, WINDOW_TWEEN, {
+				Size = UDim2.fromOffset(180, 0),
+				GroupTransparency = 1,
+			})
+			outSplash:Play()
+			outSplash.Completed:Wait()
+			splashFrame:Destroy()
+
 			mainFrame.Visible = true
+			mainFrame.Size = UDim2.fromOffset(width, 0)
+			mainFrame.GroupTransparency = 1
 			TweenService:Create(mainFrame, WINDOW_TWEEN, {
 				Size = UDim2.fromOffset(width, height),
 				GroupTransparency = 0,
@@ -3551,4 +3890,3 @@ function Library:CreateWindow(options)
 	return windowObj
 end
 
-return Library
